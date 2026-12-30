@@ -1,0 +1,40 @@
+{
+  "title": "Study with Typing Test: sample set",
+  "questions": [
+    {
+      "id": "retrieval-practice",
+      "topic": "Retrieval practice",
+      "question": "Explain why retrieval practice helps students to remember more than reading the same notes again. Illustrate your answer with examples.",
+      "summary": "Why self-testing beats reading again, with examples",
+      "points": [
+        { "title": "Introduction", "text": "Retrieval practice means that you bring information back from memory without looking at your notes. Many students read their notes again and again instead. This essay explains why retrieval works better, and when it can fail." },
+        { "title": "Recall strengthens memory", "text": "Each time you recall a fact, that memory becomes easier to find again. Roediger and Karpicke (2006) asked students to study a short text. After one week, students who had tested themselves remembered more than students who had only read the text again." },
+        { "title": "It shows the gaps", "text": "Reading feels easy, so students can think that they know a topic when they do not. A test gives an honest result. For example, a student who cannot draw the water cycle from memory knows exactly what to study next." },
+        { "title": "Limits", "text": "Retrieval is weaker when the student gets no feedback, because errors can stay in memory. It also needs some first learning. A student cannot recall an idea that they never understood." },
+        { "title": "Conclusion", "text": "Retrieval practice strengthens memory and shows what is missing. It works best with feedback and with time between sessions. Students should close the book, write what they know, and then check it." }
+      ],
+      "variations": [
+        "Compare two study methods and say which one is more effective.",
+        "Advise a student who reads notes many times but still forgets them."
+      ],
+      "tips": [
+        "Compare two methods: keep the points on memory and gaps, and use them as your criteria for both methods.",
+        "Advise a student: turn each point into one action, such as a short test at the end of each day."
+      ]
+    },
+    {
+      "id": "photosynthesis",
+      "topic": "Photosynthesis",
+      "question": "Describe the process of photosynthesis and explain the factors that can limit its rate.",
+      "summary": "How photosynthesis works, and 3 factors that limit it",
+      "points": [
+        { "title": "Definition", "text": "Photosynthesis is the process by which plants use light energy to make glucose from carbon dioxide and water. Oxygen is released as a by-product. It takes place in the chloroplasts, which contain the green pigment chlorophyll." },
+        { "title": "Light-dependent stage", "text": "In the thylakoid membranes, chlorophyll absorbs light energy. This energy splits water into oxygen, hydrogen ions and electrons. The stage makes ATP and NADPH, which carry energy to the next stage." },
+        { "title": "Calvin cycle", "text": "In the stroma, the plant uses ATP and NADPH to turn carbon dioxide into sugar. The enzyme rubisco joins carbon dioxide to a five-carbon molecule. This stage does not use light directly." },
+        { "title": "Limiting factors", "text": "Light intensity: in low light, the plant makes less ATP and NADPH.\nCarbon dioxide: when the level is low, rubisco has less to work with.\nTemperature: when it is too cold, enzymes work slowly. When it is too hot, they lose their shape." },
+        { "title": "Link to farming", "text": "Farmers use this knowledge in greenhouses. They add light, warmth and carbon dioxide so that no single factor holds back growth. They must also check that the larger crop pays for the extra energy." }
+      ],
+      "variations": ["Explain how a greenhouse can increase the yield of a crop."]
+    }
+  ]
+}

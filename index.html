@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study with Typing Test</title>
+<meta name="claude:search" content="A typing test for exam study, similar to Monkeytype and Nitro Type. The person types model answers to exam questions, and a wrong key waits for the correct one with no backspace. A margin outline shows every writing point and the current one. Plain exam-paper look with ruled lines and a red margin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1b1720);--ink:light-dark(#1b1a2e,#f1ecf4);--soft:light-dark(#65637a,#aaa0b4);
+  --todo:light-dark(#77758c,#8d8399);--rule:light-dark(#e2e4f0,#2e2836);--margin:light-dark(#e4576b,#b8485c);
+  --pen:light-dark(#2438c9,#b3b8ff);--wash:light-dark(#eef0ff,#2a2740);--bad:light-dark(#c4122f,#ff8595);--badbg:light-dark(#ffd9de,#6b1f2e);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--sans:"IBM Plex Sans",system-ui,sans-serif;
+  --size:22px;--line:44px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden}
+button,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0 12px;min-height:44px;border-radius:6px;cursor:pointer;text-align:left}
+button:hover{background:var(--wash)}
+:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
+button.main{background:var(--pen);color:var(--bg);font-weight:600;padding:0 18px}
+button.main:hover{filter:brightness(1.1)}
+button.line{border:1px solid var(--soft)}
+
+#app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:auto}
+header{grid-column:1/-1;display:flex;align-items:center;gap:4px 16px;padding:8px 16px;border-bottom:1px solid var(--rule)}
+header h1{font-size:16px;font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stats{margin-left:auto;display:flex;gap:18px;color:var(--soft);font-size:14px;white-space:nowrap}
+#stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#pick,#optb{flex:none}#optb{margin-right:-8px}
+
+/* The question: full at the start, one line after you begin */
+#q{grid-column:1/-1;display:block;width:100%;border-radius:0;padding:0 16px;border-bottom:1px solid var(--rule);background:var(--wash)}
+#q>span{display:grid;transition:grid-template-rows .3s,opacity .3s}
+#q>span>span{overflow:hidden}
+#qfull{grid-template-rows:1fr}#qshort{grid-template-rows:0fr;opacity:0}
+#qfull>span{font-size:clamp(18px,2.4vw,25px);line-height:1.35;font-weight:500;max-width:46em;text-wrap:balance}
+#qfull i{display:block;font-style:normal;padding:16px 0}
+#qshort>span{display:block;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+#qshort i{display:block;font-style:normal;padding:10px 0;overflow:hidden;text-overflow:ellipsis}
+#q.small #qfull{grid-template-rows:0fr;opacity:0}#q.small #qshort{grid-template-rows:1fr;opacity:1}
+
+/* The outline sits in the margin of the exam paper */
+nav{border-right:2px solid var(--margin);overflow-y:auto;padding:12px 10px 24px 6px}
+nav ol{list-style:none;margin:0;padding:0}
+nav button{display:grid;grid-template-columns:26px minmax(0,1fr);width:100%;padding:8px 8px 8px 6px;line-height:1.3;font-size:15px;color:var(--soft);align-items:baseline}
+nav button>span:first-child{font-variant-numeric:tabular-nums}
+nav .done{color:var(--ink)}
+nav [aria-current]{background:var(--pen);color:var(--bg);font-weight:600}
+nav [aria-current]:hover{background:var(--pen)}
+nav u{grid-column:2;display:block;height:4px;border-radius:2px;margin-top:7px;background:color-mix(in srgb,var(--bg) 35%,transparent)}
+nav u i{display:block;height:100%;border-radius:2px;background:var(--bg);width:0}
+#strip{display:none}
+
+main{position:relative;overflow:hidden}
+#view{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:0 28px;cursor:text}
+#view::-webkit-scrollbar{display:none}
+#text{position:relative;font:400 var(--size)/var(--line) var(--mono);padding:6px 0 70vh;max-width:44em;color:var(--todo)}
+#text h2{font:600 15px/1.3 var(--sans);color:var(--pen);margin:0;padding:22px 0 4px}
+#text section:first-child h2{padding-top:12px}
+#text p{margin:0;background:linear-gradient(var(--rule),var(--rule)) 0 100%/100% 1px no-repeat;background-size:100% var(--line);background-image:linear-gradient(transparent calc(100% - 1px),var(--rule) 0);background-repeat:repeat-y}
+.w{display:inline-block;white-space:pre}
+.ok{color:var(--ink)}.slip{color:var(--ink);box-shadow:inset 0 -3px var(--bad)}
+.ret{opacity:.45;font-size:.7em;line-height:0}
+.skip{opacity:.4;box-shadow:none}
+.now{color:var(--ink)}
+.now.no{background:var(--badbg);color:var(--bad);border-radius:3px;animation:no .16s}
+@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.no{display:inline-block}
+#caret{position:absolute;width:3px;height:30px;border-radius:2px;background:var(--pen);left:0;top:0;transition:transform .08s linear;pointer-events:none}
+#tip{position:absolute;left:0;top:0;z-index:2;font:500 14px/1.3 var(--sans);background:var(--bad);color:var(--bg);padding:4px 8px;border-radius:5px;pointer-events:none;white-space:nowrap}
+#keys{position:absolute;left:0;top:30%;width:100%;height:40px;opacity:0;border:0;padding:0;resize:none;font-size:16px;pointer-events:none}
+#wake{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;white-space:nowrap}
+
+#end{position:absolute;inset:0;overflow-y:auto;background:var(--bg);padding:24px 28px 48px;z-index:4}
+#end h2{font-size:30px;line-height:1.1;margin:0 0 18px}#end h3{font-size:17px;margin:28px 0 6px}
+#end ul{margin:0;padding-left:20px;max-width:44em}#end li{margin:6px 0}
+#nums{display:flex;flex-wrap:wrap;gap:8px 36px;color:var(--soft)}#nums b{display:block;color:var(--ink);font-size:34px;line-height:1.1;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+dialog{border:0;padding:0;margin:auto;width:min(720px,100vw - 24px);max-height:min(86dvh,860px);background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden auto}
+dialog::backdrop{background:#0b0913b0}
+dialog>div{padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+dialog h2{font-size:21px;margin:0}
+#list{list-style:none;margin:8px 0;padding:0}
+#list button{width:100%;padding:10px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-radius:0;border-top:1px solid var(--rule)}
+#list small{color:var(--soft);font-size:14px;grid-row:2;grid-column:1}
+#list em{font-style:normal;font-size:14px;color:var(--soft);grid-row:1/3;grid-column:2;align-self:center;text-align:right}
+#list [aria-current]{background:var(--wash)}
+label.opt{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);cursor:pointer}label.opt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--pen)}
+.top+label.opt{margin-top:12px}label.opt span{font-weight:500}label.opt small{display:block;font-weight:400;font-size:14px;color:var(--soft)}#opts p{margin:8px 0 0;font-size:14px;color:var(--soft)}
+details{border-top:1px solid var(--rule);padding:4px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+#own{width:100%;height:130px;border:1px solid var(--soft);border-radius:6px;background:transparent;font:16px/1.4 var(--mono);padding:10px}
+#ownmsg{color:var(--bad);white-space:pre-line}
+
+@media(max-width:760px){
+  :root{--size:19px;--line:36px}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+  header{padding:2px 8px 2px 14px;gap:10px}#stats{gap:10px;font-size:13px}
+  nav{border-right:0;border-bottom:2px solid var(--margin);padding:0;max-height:50dvh}
+  nav ol{display:none;padding:0 8px 8px}nav.open ol{display:block}
+  #strip{display:block;width:100%;padding:6px 14px 8px;border-radius:0;font-size:14px;line-height:1.3}
+  #strip>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #strip b{color:var(--pen)}
+  #bars{display:flex;gap:3px;margin-top:6px}#bars i{flex:1;height:7px;border-radius:2px;background:linear-gradient(var(--pen),var(--pen)) 0/var(--p,0%) 100% no-repeat var(--rule)}
+  #bars i.at{outline:2px solid var(--pen);outline-offset:1px}
+  #view,#end{padding-inline:16px}#caret{height:26px}
+  #qfull i{padding:12px 0}
+}
+@media(max-width:520px){.wide,#name{display:none}#stats{margin:0 auto 0 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1 id="name">Study with Typing Test</h1>
+    <div id="stats"><span><b id="wpm">0</b> wpm</span><span><b id="acc">100%</b><span class="wide"> accuracy</span></span><span class="wide"><b id="pct">0%</b> done</span></div>
+    <button id="optb" class="line">Options</button><button id="pick" class="line">Questions</button></header>
+  <button id="q" aria-label="Show or hide the full question"><span id="qfull"><span><i></i></span></span><span id="qshort"><span><i></i></span></span></button>
+  <nav aria-label="Writing points"><button id="strip" aria-expanded="false"><span></span><div id="bars"></div></button><ol id="toc"></ol></nav>
+  <main>
+    <div id="view"><div id="text"></div></div>
+    <button id="wake" class="main">Tap here, then type</button>
+    <div id="end" hidden></div>
+  </main>
+</div>
+<dialog id="menu" aria-labelledby="mh"><div>
+  <div class="top"><h2 id="mh">Questions</h2><button id="close" class="line">Close</button></div>
+  <ul id="list"></ul>
+  <details><summary>Load your own study set</summary>
+    <p>Paste a study set in JSON format. Your AI can write one for you from your notes. It stays in this browser.</p>
+    <textarea id="own" aria-label="Study set JSON" spellcheck="false"></textarea>
+    <div id="ownmsg" role="alert"></div>
+    <div class="row"><button id="load" class="main">Load this set</button><button id="reset" class="line">Use the built-in set</button></div>
+  </details></div>
+</dialog>
+
+<dialog id="opts" aria-labelledby="oh"><div>
+  <div class="top"><h2 id="oh">Typing options</h2><button id="oclose" class="line">Done</button></div>
+  <label class="opt"><input type="checkbox" id="o-caps"><span>Ignore capital letters<small>Type "price" for "Price"</small></span></label>
+  <label class="opt"><input type="checkbox" id="o-sym"><span>Ignore symbols<small>Skip ( ) " ' : ; % &amp; - and all others except the comma and full stop</small></span></label>
+  <label class="opt"><input type="checkbox" id="o-dot"><span>Ignore commas and full stops<small>Skip every , and .</small></span></label>
+  <label class="opt"><input type="checkbox" id="o-num"><span>Skip the comma in numbers<small>Type "12000" for "12,000"</small></span></label>
+  <p>The cursor jumps over ignored characters, and they look faint. If you type one from habit, it is not an error.</p></div>
+</dialog>
+
+<!-- ============ STUDY SET: replace ONLY the JSON between these tags. The format is in AGENTS.md. ============ -->
+<script type="application/json" id="study-set">
+{
+ "title": "Study with Typing Test: sample set",
+ "questions": [
+  {
+   "id": "retrieval-practice",
+   "topic": "Retrieval practice",
+   "question": "Explain why retrieval practice helps students to remember more than reading the same notes again. Illustrate your answer with examples.",
+   "summary": "Why self-testing beats reading again, with examples",
+   "points": [
+    {
+     "title": "Introduction",
+     "text": "Retrieval practice means that you bring information back from memory without looking at your notes. Many students read their notes again and again instead. This essay explains why retrieval works better, and when it can fail."
+    },
+    {
+     "title": "Recall strengthens memory",
+     "text": "Each time you recall a fact, that memory becomes easier to find again. Roediger and Karpicke (2006) asked students to study a short text. After one week, students who had tested themselves remembered more than students who had only read the text again."
+    },
+    {
+     "title": "It shows the gaps",
+     "text": "Reading feels easy, so students can think that they know a topic when they do not. A test gives an honest result. For example, a student who cannot draw the water cycle from memory knows exactly what to study next."
+    },
+    {
+     "title": "Limits",
+     "text": "Retrieval is weaker when the student gets no feedback, because errors can stay in memory. It also needs some first learning. A student cannot recall an idea that they never understood."
+    },
+    {
+     "title": "Conclusion",
+     "text": "Retrieval practice strengthens memory and shows what is missing. It works best with feedback and with time between sessions. Students should close the book, write what they know, and then check it."
+    }
+   ],
+   "variations": [
+    "Compare two study methods and say which one is more effective.",
+    "Advise a student who reads notes many times but still forgets them."
+   ],
+   "tips": [
+    "Compare two methods: keep the points on memory and gaps, and use them as your criteria for both methods.",
+    "Advise a student: turn each point into one action, such as a short test at the end of each day."
+   ]
+  },
+  {
+   "id": "photosynthesis",
+   "topic": "Photosynthesis",
+   "question": "Describe the process of photosynthesis and explain the factors that can limit its rate.",
+   "summary": "How photosynthesis works, and 3 factors that limit it",
+   "points": [
+    {
+     "title": "Definition",
+     "text": "Photosynthesis is the process by which plants use light energy to make glucose from carbon dioxide and water. Oxygen is released as a by-product. It takes place in the chloroplasts, which contain the green pigment chlorophyll."
+    },
+    {
+     "title": "Light-dependent stage",
+     "text": "In the thylakoid membranes, chlorophyll absorbs light energy. This energy splits water into oxygen, hydrogen ions and electrons. The stage makes ATP and NADPH, which carry energy to the next stage."
+    },
+    {
+     "title": "Calvin cycle",
+     "text": "In the stroma, the plant uses ATP and NADPH to turn carbon dioxide into sugar. The enzyme rubisco joins carbon dioxide to a five-carbon molecule. This stage does not use light directly."
+    },
+    {
+     "title": "Limiting factors",
+     "text": "Light intensity: in low light, the plant makes less ATP and NADPH.\nCarbon dioxide: when the level is low, rubisco has less to work with.\nTemperature: when it is too cold, enzymes work slowly. When it is too hot, they lose their shape."
+    },
+    {
+     "title": "Link to farming",
+     "text": "Farmers use this knowledge in greenhouses. They add light, warmth and carbon dioxide so that no single factor holds back growth. They must also check that the larger crop pays for the extra energy."
+    }
+   ],
+   "variations": [
+    "Explain how a greenhouse can increase the yield of a crop."
+   ]
+  }
+ ]
+}
+</script>
+<!-- ============ END OF STUDY SET ============ -->
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- Study set ---------- */
+// Replace characters that a normal keyboard does not have.
+const clean = s => s.normalize('NFC').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2010-\u2015\u2212]/g, '-')
+  .replace(/\u2026/g, '...').replace(/\u00D7/g, 'x').replace(/\r/g, '').replace(/[^\S\n]+/g, ' ').replace(/ *\n\s*/g, '\n').trim();
+
+function check(set) {
+  const bad = [], str = v => typeof v === 'string' && v.trim();
+  if (!set || typeof set !== 'object') return ['The study set must be a JSON object.'];
+  if (!str(set.title)) bad.push('"title" is missing.');
+  if (!Array.isArray(set.questions) || !set.questions.length) return [...bad, '"questions" must be a list with at least one question.'];
+  const ids = new Set();
+  set.questions.forEach((q, i) => {
+    const n = 'Question ' + (i + 1) + ': ';
+    if (!q || typeof q !== 'object') return bad.push(n + 'must be an object.');
+    for (const k of ['id', 'topic', 'question', 'summary']) if (!str(q[k])) bad.push(n + '"' + k + '" is missing.');
+    if (ids.has(q.id)) bad.push(n + 'the id "' + q.id + '" is used twice.'); ids.add(q.id);
+    if (!Array.isArray(q.points) || !q.points.length) return bad.push(n + '"points" must be a list with at least one point.');
+    q.points.forEach((p, j) => { if (!p || !str(p.title) || !str(p.text)) bad.push(n + 'point ' + (j + 1) + ' needs "title" and "text".'); });
+    for (const k of ['variations', 'tips']) if (q[k] != null && !(Array.isArray(q[k]) && q[k].every(str))) bad.push(n + '"' + k + '" must be a list of text.');
+  });
+  return bad;
+}
+
+const OWN = 'type-to-study:own';
+let set = store.get(OWN), KEY;
+if (!set || check(set).length) set = JSON.parse($('study-set').textContent);
+{ const bad = check(set); if (bad.length) { document.body.textContent = 'The study set has a problem. ' + bad.join(' '); throw new Error(bad.join('\n')); } }
+
+/* ---------- State ---------- */
+let q, q_done = null, pts, chars, spans, at, wrong, s, passed = [], lastKey = 0, firstTop = 0, saveTimer;
+const opt = { caps: store.get('type-to-study:caps') === false, sym: false, dot: false, num: false, ...store.get('type-to-study:options') };   // true = ignore
+const blank = () => ({ at: 0, done: [], slips: [], ok: 0, miss: 0, ms: 0 });
+const saveKey = id => KEY + id;
+const record = id => store.get(saveKey(id)) || {};
+const save = () => { clearTimeout(saveTimer); saveTimer = 0; if (q && q_done !== q.id) store.set(saveKey(q.id), { ...record(q.id), run: { ...s, at } }); };
+const pointAt = i => { let k = 0; while (k + 1 < pts.length && pts[k + 1].from <= i) k++; return k; };
+
+/* ---------- Open a question ---------- */
+function open(id) {
+  if (q) save();
+  q_done = null;
+  q = set.questions.find(x => x.id === id) || set.questions[0];
+  store.set(KEY + ':last', q.id);
+  chars = []; spans = []; pts = []; wrong = null;
+  const text = $('text'); text.replaceChildren();
+  q.points.forEach((p, k) => {
+    const sec = el('section'), body = clean(p.text) + (k < q.points.length - 1 ? '\n' : ''), from = chars.length;
+    sec.append(el('h2', p.title));
+    let para = el('p'), word = null; sec.append(para);
+    for (const c of body) {
+      const sp = el('span', c === '\n' ? '\u21B5' : c);
+      if (c === '\n') sp.classList.add('ret');
+      if (!word) { word = el('span', null, 'w'); para.append(word); }
+      word.append(sp); chars.push(c); spans.push(sp);
+      if (c === ' ') word = null;
+      if (c === '\n') { word = null; if (chars.length - from < [...body].length) { para = el('p'); sec.append(para); } }
+    }
+    pts.push({ title: p.title, from, to: chars.length }); text.append(sec);
+  });
+  const caret = el('div'); caret.id = 'caret';
+  const tip = el('div'); tip.id = 'tip'; tip.hidden = true; tip.setAttribute('role', 'status');
+  text.append(caret, tip);
+
+  s = { ...blank(), ...(record(q.id).run || {}) };
+  at = Math.min(s.at | 0, chars.length - 1);
+  const k = pointAt(at), slips = new Set(s.slips);
+  pts.forEach((p, i) => { const end = s.done.includes(i) ? p.to : i === k ? at : p.from; for (let j = p.from; j < end; j++) spans[j].classList.add(slips.has(j) ? 'slip' : 'ok'); });
+
+  markSkips();
+  $('name').textContent = q.topic; document.title = set.title;
+  $('qfull').querySelector('i').textContent = q.question;
+  $('qshort').querySelector('i').textContent = q.summary;
+  $('end').hidden = true;
+  drawToc(); firstTop = spans[0].offsetTop;
+  $('q').classList.toggle('small', at > 0);
+  settle(); move(true);
+}
+
+/* ---------- Outline ---------- */
+function drawToc() {
+  $('toc').replaceChildren(...pts.map((p, i) => {
+    const li = el('li'), b = el('button'); b.append(el('span'), el('span', p.title));
+    b.onclick = () => { document.querySelector('nav').classList.remove('open'); $('strip').setAttribute('aria-expanded', false); jump(i); };
+    li.append(b); return li;
+  }));
+  $('bars').replaceChildren(...pts.map(() => el('i')));
+  p0 = -1; drawPoint();
+}
+let p0 = -1;
+function drawPoint() {
+  const k = pointAt(at), part = Math.round((at - pts[k].from) / (pts[k].to - pts[k].from) * 100) + '%';
+  if (k !== p0) {
+    p0 = k;
+    [...$('toc').children].forEach((li, i) => {
+      const b = li.firstChild, done = s.done.includes(i);
+      b.className = done ? 'done' : ''; b.firstChild.textContent = done ? '\u2713' : i + 1;
+      b.querySelector('u')?.remove(); b.removeAttribute('aria-current');
+      if (i === k) { b.setAttribute('aria-current', 'step'); const u = el('u'); u.append(el('i')); b.append(u); const n = document.querySelector('nav'), y = b.offsetTop - n.offsetTop; if (y < n.scrollTop || y + 60 > n.scrollTop + n.clientHeight) n.scrollTop = y - 60; }
+      const bar = $('bars').children[i]; bar.className = i === k ? 'at' : ''; bar.style.setProperty('--p', done ? '100%' : '0%');
+    });
+    const line = $('strip').firstElementChild; line.replaceChildren(el('b', (k + 1) + ' of ' + pts.length + ': '), pts[k].title);
+  }
+  $('toc').children[k].querySelector('u i').style.width = part;
+  if (!s.done.includes(k)) $('bars').children[k].style.setProperty('--p', part);
+}
+function jump(i) {
+  q_done = null;
+  spans[at].classList.remove('now', 'no'); wrong = null;
+  at = pts[i].from;
+  for (let j = at; j < pts[i].to; j++) spans[j].classList.remove('ok', 'slip');
+  s.slips = s.slips.filter(j => j < at || j >= pts[i].to); s.done = s.done.filter(x => x !== i);
+  $('end').hidden = true; p0 = -1; if (i) $('q').classList.add('small');
+  settle(); move(true); save(); keys.focus();
+}
+
+/* ---------- Cursor, scroll, numbers ---------- */
+function move(now) {
+  const c = spans[at], y = c.offsetTop, caret = $('caret'), line = parseFloat(getComputedStyle($('text')).lineHeight);
+  c.classList.add('now'); $('tip').hidden = true;
+  const mid = y + c.offsetHeight / 2;
+  caret.style.transform = `translate(${c.offsetLeft - 2}px,${mid - caret.offsetHeight / 2}px)`;
+  if (at > 0 && y > firstTop + line * 1.5) { if (!shrunk) $('q').classList.add('small'); shrunk = true; } else if (now) shrunk = at > 0;
+  const view = $('view'), to = Math.max(0, y - Math.max(line * 1.2, view.clientHeight * .3));
+  if (now || Math.abs(goal - to) > 4) view.scrollTo({ top: to, behavior: now ? 'auto' : 'smooth' });
+  goal = to; drawPoint(); numbers();
+}
+let shrunk = false, goal = 0;
+const wpm = r => r.ms > 1500 ? Math.round(r.ok / 5 / (r.ms / 60000)) : 0;
+const acc = r => r.ok + r.miss ? Math.floor(r.ok / (r.ok + r.miss) * 100) : 100;
+const share = r => { let n = 0; const k = pointAt(at); pts.forEach((p, i) => n += r.done.includes(i) ? p.to - p.from : i === k ? at - p.from : 0); return Math.floor(n / chars.length * 100); };
+function numbers() { $('wpm').textContent = wpm(s); $('acc').textContent = acc(s) + '%'; $('pct').textContent = share(s) + '%'; }
+
+/* ---------- Ignored characters ---------- */
+const digit = c => c >= '0' && c <= '9', gap = c => c === undefined || c === ' ' || c === '\n';
+function skippable(i) {
+  const c = chars[i];
+  if (c === ',' && opt.num && digit(chars[i - 1] || '') && digit(chars[i + 1] || '')) return true;
+  if (c === ',' || c === '.') return opt.dot;
+  if (c === ' ') {                                             // "A & B" becomes "A B", with one space
+    let j = i - 1; while (!gap(chars[j]) && skippable(j)) j--;
+    return j < i - 1 && gap(chars[j]);
+  }
+  return opt.sym && /[\p{P}\p{S}]/u.test(c);
+}
+const markSkips = () => spans.forEach((sp, i) => sp.classList.toggle('skip', skippable(i)));
+// Move the cursor past ignored characters. Returns true if nothing is left to type.
+function settle() {
+  passed = [];
+  while (at < chars.length && skippable(at)) { spans[at].classList.add('ok'); passed.push(chars[at++]); }
+  if (at < chars.length) return false;
+  at = chars.length - 1; return true;
+}
+
+/* ---------- Typing ---------- */
+const plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function same(typed, want) {
+  if (want === '\n') return typed === '\n' || typed === ' ';
+  typed = clean(typed) || typed;
+  if (opt.caps) { typed = typed.toLowerCase(); want = want.toLowerCase(); }
+  return typed === want || typed === plain(want);
+}
+function press(c) {
+  if (!$('end').hidden) return;
+  const t = performance.now(); if (lastKey) s.ms += Math.min(t - lastKey, 3000); lastKey = t;   // a pause counts as 3 seconds at most
+  const sp = spans[at], hit = same(c, chars[at]) || skippable(at);   // the cursor rests on an ignored character only at the end
+  if (!hit) {
+    // A typed ignored character is fine, and so is a space for a hyphen or slash.
+    const n = passed.findIndex(x => same(c, x) || (c === ' ' && /[-\/]/.test(x)));
+    if (n >= 0) { passed.splice(0, n + 1); return; }
+  }
+  if (!hit) {
+    if (wrong === null) s.slips.push(at);
+    s.miss++; wrong = c;
+    sp.classList.remove('no'); void sp.offsetWidth; sp.classList.add('no');
+    const tip = $('tip'), name = x => x === ' ' ? 'space' : x === '\n' ? 'Enter' : x;
+    tip.textContent = 'You typed ' + name(c) + '. Type ' + (chars[at] === '\n' ? 'space or Enter' : name(chars[at])) + '.';
+    tip.hidden = false;
+    const x = Math.min(sp.offsetLeft, $('text').clientWidth - tip.offsetWidth);
+    tip.style.transform = `translate(${Math.max(0, x)}px,${sp.offsetTop + sp.offsetHeight + 4}px)`;
+    return numbers();
+  }
+  sp.classList.remove('now', 'no'); sp.classList.add(wrong === null ? 'ok' : 'slip'); wrong = null; s.ok++;
+  const k = pointAt(at); at++;
+  const over = settle();
+  if (over || at >= pts[k].to) {   // settle() can pass the first character of the next point
+    if (!s.done.includes(k)) s.done.push(k);
+    if (over) return finish();
+    // The next point can be typed already, after a jump: go to the next open one.
+    if (s.done.includes(k + 1)) { let n = pts.findIndex((_, i) => i > k && !s.done.includes(i)); if (n < 0) return finish(); at = pts[n].from; settle(); }
+    p0 = -1; save();
+  }
+  if (!saveTimer) saveTimer = setTimeout(save, 250);
+  move();
+}
+
+// One hidden text box takes all input, so physical, phone and IME keyboards work.
+const keys = el('textarea'); keys.id = 'keys';
+for (const [k, v] of Object.entries({ autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Type the answer here' })) keys.setAttribute(k, v);
+document.querySelector('main').append(keys);
+let before = '';
+const latin = c => /[\u0000-\u024F\u2000-\u206F]/.test(c);
+function read(e) {
+  const now = keys.value;
+  if (e.isComposing && !latin(chars[at])) return;              // wait for the IME to give the final character
+  if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') { keys.value = before = ''; return; }
+  if (now.startsWith(before)) for (const c of now.slice(before.length)) press(c);
+  else if (now.length > before.length) press([...now].pop());  // the phone keyboard changed the word: use the last key only
+  before = keys.value;                                         // the box is empty again if the answer is complete
+  if (!e.isComposing && now.length > 60) keys.value = before = '';
+}
+keys.addEventListener('input', read);
+keys.addEventListener('compositionend', () => setTimeout(() => read({ isComposing: false })));
+keys.addEventListener('focus', () => { $('wake').hidden = true; });
+keys.addEventListener('blur', () => { lastKey = 0; $('wake').hidden = !$('end').hidden; keys.value = before = ''; });
+$('view').addEventListener('click', () => keys.focus({ preventScroll: true }));
+$('wake').onclick = () => { keys.focus({ preventScroll: true }); move(true); };
+document.addEventListener('keydown', e => {   // start to type with no click
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement === document.body && !document.querySelector('dialog[open]')) keys.focus({ preventScroll: true });
+});
+
+/* ---------- Result ---------- */
+function finish() {
+  save();
+  const end = $('end'), open_ = pts.map((_, i) => i).filter(i => !s.done.includes(i)), r = record(q.id), speed = wpm(s);
+  const full = !open_.length;
+  if (full) store.set(saveKey(q.id), { best: Math.max(r.best || 0, speed), times: (r.times || 0) + 1, run: null });
+  end.replaceChildren(el('h2', full ? 'Answer complete' : 'You reached the end'));
+  const nums = el('div'); nums.id = 'nums';
+  for (const [v, n] of [[speed, 'words per minute'], [acc(s) + '%', 'accuracy'], [Math.max(1, Math.round(s.ms / 60000)), 'minutes'], [Math.max(r.best || 0, full ? speed : 0) || '-', 'best speed']]) { const d = el('div'); d.append(el('b', v), n); nums.append(d); }
+  end.append(nums);
+  const block = (title, items, fn) => { if (!items?.length) return; const ul = el('ul'); items.forEach(x => { const li = el('li'); li.append(fn ? fn(x) : x); ul.append(li); }); end.append(el('h3', title), ul); };
+  const row = el('div', null, 'row'), btn = (t, c, f) => { const b = el('button', t, c); b.onclick = f; row.append(b); };
+  if (!full) btn('Type the next open point', 'main', () => jump(open_[0]));
+  const nx = set.questions[set.questions.indexOf(q) + 1];
+  if (full && nx) btn('Next: ' + nx.topic, 'main', () => { open(nx.id); keys.focus(); });
+  btn('Type it again', 'line', again); end.append(row);
+  if (!full) block('Points that you did not type yet', open_.map(i => pts[i].title));
+  const slips = pts.map(p => ({ t: p.title, n: s.slips.filter(j => j >= p.from && j < p.to).length })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 3);
+  block('Points with the most wrong keys', slips, x => x.t + ' (' + x.n + ')');
+  block('Other ways the exam can ask this', q.variations); block('How to change this answer', q.tips);
+  if (full) { s = { ...blank(), done: s.done }; }
+  p0 = -1; drawPoint(); if (full) $('pct').textContent = '100%'; end.hidden = false; end.scrollTop = 0; $('wake').hidden = true; keys.blur(); if (full) q_done = q.id;
+}
+function again() { store.set(saveKey(q.id), { ...record(q.id), run: null }); const id = q.id; q = null; open(id); keys.focus(); }
+
+/* ---------- Menu ---------- */
+function menu() {
+  save();
+  $('ownmsg').textContent = '';
+  $('list').replaceChildren(...set.questions.map(x => {
+    const r = record(x.id), li = el('li'), b = el('button');
+    const d = r.run?.done?.length || 0, note = r.run && (d || r.run.at) ? d + ' of ' + x.points.length + ' points' : r.times ? '\u2713 Best ' + r.best + ' wpm' : x.points.length + ' points';
+    b.append(el('span', x.topic), el('small', x.summary), el('em', note));
+    if (x === q) b.setAttribute('aria-current', 'true');
+    b.onclick = () => { $('menu').close(); open(x.id); keys.focus(); };
+    li.append(b); return li;
+  }));
+  $('menu').showModal(); $('list').querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
+}
+$('pick').onclick = menu; $('close').onclick = () => $('menu').close();
+$('q').onclick = () => { $('q').classList.toggle('small'); keys.focus({ preventScroll: true }); };
+$('strip').onclick = () => $('strip').setAttribute('aria-expanded', document.querySelector('nav').classList.toggle('open'));
+for (const k of Object.keys(opt)) {
+  const box = $('o-' + k); if (!box) continue;
+  box.checked = opt[k];
+  box.onchange = () => {
+    opt[k] = box.checked; store.set('type-to-study:options', opt); markSkips();
+    if (!$('end').hidden) return;
+    spans[at].classList.remove('now', 'no'); wrong = null; settle(); move(true);
+  };
+}
+$('optb').onclick = () => $('opts').showModal();
+$('oclose').onclick = () => $('opts').close();
+$('opts').onclose = () => { if ($('end').hidden) keys.focus({ preventScroll: true }); };
+$('load').onclick = () => {
+  let x; const raw = $('own').value.trim().replace(/^```\w*\s*|\s*```$/g, '');
+  try { x = JSON.parse(raw); } catch (e) { return $('ownmsg').textContent = 'This is not valid JSON. ' + e.message; }
+  const bad = check(x); if (bad.length) return $('ownmsg').textContent = bad.slice(0, 6).join('\n');
+  store.set(OWN, x); use(x);
+};
+$('reset').onclick = () => { store.set(OWN, null); use(JSON.parse($('study-set').textContent)); };
+function use(x) { if (q) save(); q = null; set = x; $('menu').close(); start(); }
+
+function start() { KEY = 'type-to-study:' + set.title + ':'; open(store.get(KEY + ':last')); }
+addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('resize', () => move(true));
+start(); document.fonts?.ready.then(() => { firstTop = spans[0].offsetTop; move(true); });
+}
+</script>
+</body>
+</html>
